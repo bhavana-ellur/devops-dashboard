@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logs</title>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            text-align: center;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin-top: 20px;
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+            margin-top: 30px;
+            padding: 20px;
+            background: #1e293b;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: #38bdf8;
+            font-size: 18px;
+        }
+
+        tr:hover {
+            background-color: #334155;
+            transition: 0.3s;
+        }
+
+        .badge {
+            background: #38bdf8;
+            color: black;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .btn {
+            margin-top: 20px;
+            display: inline-block;
+            padding: 10px 20px;
+            background: #38bdf8;
+            color: black;
+            border-radius: 8px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1>📜 Request Logs Dashboard</h1>
+
+<div class="container">
+
+<table>
+    <tr>
+        <th>#</th>
+        <th>Time</th>
+        <th>Status</th>
+    </tr>
+
+    {% for log in logs %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ log }}</td>
+        <td><span class="badge">Success</span></td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+</div>
+
+<a href="/" class="btn">⬅ Back to Dashboard</a>
+
+<!-- AUTO REFRESH -->
+<script>
+setTimeout(() => {
+    location.reload();
+}, 5000);
+</script>
+
+</body>
+</html>
+

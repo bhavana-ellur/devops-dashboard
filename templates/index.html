@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevOps Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h1 { color: #38bdf8; margin-top: 20px; }
+        p { color: #38bdf8; margin-bottom: 20px; }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 12px;
+            width: 180px;
+            transition: 0.3s;
+            box-shadow: 0 0 10px rgba(56,189,248,0.2);
+        }
+
+        .card:hover {
+            transform: scale(1.07);
+            background: #334155;
+        }
+
+        h2 { margin-top: 10px; }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+            margin: 10px;
+        }
+
+        canvas {
+            margin-top: 40px;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        /* Health colors */
+        .healthy { color: lightgreen; }
+        .warning { color: orange; }
+        .critical { color: red; }
+
+        /* Alert box */
+        .alert {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .alert-warning {
+            background: orange;
+            color: black;
+        }
+
+        .alert-critical {
+            background: red;
+            color: white;
+        }
+
+        /* Logout styling */
+        .logout {
+            color: #ef4444;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🚀 DevOps Monitoring Dashboard</h1>
+<p>Containerized Monitoring System</p>
+
+<div class="container">
+    <div class="card">Requests <h2 id="visitors">0</h2></div>
+    <div class="card">Container <h2 id="container"></h2></div>
+    <div class="card">Time <h2 id="time"></h2></div>
+    <div class="card">System <h2 id="os"></h2></div>
+    <div class="card">Uptime <h2 id="uptime"></h2></div>
+    <div class="card">CPU % <h2 id="cpu"></h2></div>
+    <div class="card">Memory % <h2 id="memory"></h2></div>
+    <div class="card">Health <h2 id="health">--</h2></div>
+</div>
+
+<div id="alertBox" class="alert"></div>
+
+<canvas id="chart" width="600" height="300"></canvas>
+
+<br>
+<a href="/logs">Logs</a> | 
+<a href="/about">About</a> | 
+<a href="/logout" class="logout">Logout</a>
+
+<script>
+let cpuData = [];
+let labels = [];
+
+const ctx = document.getElementById('chart').getContext('2d');
+
+const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'CPU Usage %',
+            data: cpuData,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.2)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        animation: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+
+function loadData() {
+    fetch('/api/stats')
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("visitors").innerText = data.visitors;
+        document.getElementById("container").innerText = data.container;
+        document.getElementById("time").innerText = data.time;
+        document.getElementById("os").innerText = data.os;
+        document.getElementById("uptime").innerText = data.uptime;
+        document.getElementById("cpu").innerText = data.cpu;
+        document.getElementById("memory").innerText = data.memory;
+
+        const healthElement = document.getElementById("health");
+        const alertBox = document.getElementById("alertBox");
+
+        const health = data.health || "Healthy";
+
+        healthElement.innerText = health;
+        healthElement.className = "";
+
+        alertBox.style.display = "none";
+
+        if (health === "Healthy") {
+            healthElement.classList.add("healthy");
+        } 
+        else if (health === "Warning") {
+            healthElement.classList.add("warning");
+
+            alertBox.style.display = "block";
+            alertBox.className = "alert alert-warning";
+            alertBox.innerText = "⚠️ System under moderate load";
+        } 
+        else {
+            healthElement.classList.add("critical");
+
+            alertBox.style.display = "block";
+            alertBox.className = "alert alert-critical";
+            alertBox.innerText = "🚨 High CPU usage! Immediate attention needed";
+        }
+
+        if(cpuData.length >= 10) {
+            cpuData.shift();
+            labels.shift();
+        }
+
+        cpuData.push(data.cpu);
+        labels.push(new Date().toLocaleTimeString());
+
+        chart.update();
+    });
+}
+
+setInterval(loadData, 5000);
+loadData();
+</script>
+
+</body>
+</html>
