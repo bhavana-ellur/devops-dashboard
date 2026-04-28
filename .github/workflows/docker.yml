@@ -15,5 +15,8 @@ jobs:
     - name: Build Docker Image
       run: docker build -t devops-dashboard .
 
-    - name: Run Container
+    - name: Test Container
       run: docker run -d -p 5000:5000 devops-dashboard
+
+    - name: Verify Running Container
+      run: docker ps
