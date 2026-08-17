@@ -1,23 +1,25 @@
 from flask import Flask, render_template, jsonify, request, redirect, session
+import os
 import redis
 import socket
 import datetime
 import platform
 import psutil
 
+
 app = Flask(__name__)
-app.secret_key = "secret123"   # 🔐 required for login
+app.secret_key = os.environ.get("SECRET_KEY")  
 
 r = redis.Redis(host='redis', port=6379)
 
 start_time = datetime.datetime.now()
 
-# 🔐 LOGIN CREDENTIALS
-USERNAME = "admin"
-PASSWORD = "admin123"
+
+USERNAME = os.environ.get("ADMIN_USERNAME")
+PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
 
-# 🔐 LOGIN ROUTE
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -33,14 +35,13 @@ def login():
     return render_template("login.html")
 
 
-# 🔐 LOGOUT
 @app.route('/logout')
 def logout():
     session.pop('logged_in', None)
     return redirect('/login')
 
 
-# 🔐 PROTECTED HOME
+
 @app.route('/')
 def home():
     if not session.get('logged_in'):
@@ -74,18 +75,18 @@ def logs():
     return render_template("logs.html", logs=logs)
 
 
-# 📊 STATS API
+
 @app.route('/api/stats')
 def stats():
     count = int(r.get('hits') or 0)
 
     uptime = datetime.datetime.now() - start_time
 
-    # ⚡ better CPU reading
+   
     cpu = psutil.cpu_percent(interval=None)
     memory = psutil.virtual_memory().percent
 
-    # 🔥 HEALTH LOGIC
+   
     if cpu < 50:
         health = "Healthy"
     elif cpu < 80:
