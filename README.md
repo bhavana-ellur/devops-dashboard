@@ -44,8 +44,9 @@ http://localhost:5000
 
 ## 🔐 Login
 
-Username: admin
-Password: admin123
+Login
+Demo credentials are configured locally through environment variables.
+See the setup instructions for configuration.
 
 ---
 
